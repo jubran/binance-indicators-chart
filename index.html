@@ -19,6 +19,18 @@ h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px}
 .controls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 @media(min-width:760px){.controls{grid-template-columns:repeat(6,1fr)}}
+.c2{grid-column:span 2}.c-all{grid-column:1/-1}
+@media(max-width:759px){.c2m{grid-column:span 2}}
+.coinwrap{display:flex;gap:4px;direction:ltr}
+.coinwrap select{flex:1 1 auto;min-width:0}
+.coinwrap button{flex:0 0 40px;padding:0;font-size:20px;line-height:1}
+input[type=number]{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:9px 8px;min-height:40px;width:100%;direction:ltr;text-align:center}
+.dim{opacity:.5}
+.btnlbl{justify-content:flex-end}
+.btnlbl button{width:100%}
+.scstat{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted);min-height:24px}
+.scstat label.chk{flex:0 0 auto;font-size:12.5px}
+.scstat .err{color:var(--red)}
 label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
 select,button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:9px 8px;min-height:40px}
 select{width:100%}
@@ -72,7 +84,11 @@ td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
 
   <div class="panel">
     <div class="controls">
-      <label>العملة<select id="sym"></select></label>
+      <label class="c2 c2m">العملة <span id="coinPos" style="font-size:11px"></span><div class="coinwrap"><button id="prevCoin" type="button" title="العملة السابقة">‹</button><select id="sym"></select><button id="nextCoin" type="button" title="العملة التالية">›</button></div></label>
+      <label class="c2 c2m">نوع الفلتر<select id="flt"></select></label>
+      <label id="cntLbl">عدد العملات (1–100)<input type="number" id="cnt" min="1" max="100" step="1" value="20" inputmode="numeric"></label>
+      <label class="btnlbl c2m"><button id="scRefresh" type="button">🔄 تحديث الفلتر</button></label>
+      <div class="scstat c-all"><label class="chk"><input type="checkbox" id="liq" checked> سيولة <span class="ltr">≥ $10M</span></label><span id="scStatus">القائمة الثابتة: 10 عملات</span></div>
       <label>المؤشر<select id="ind"></select></label>
       <label>الفاصل الزمني<select id="tf"></select></label>
       <label>الاتجاه<select id="dir">
@@ -135,6 +151,7 @@ td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
   <div class="foot">
     الباك تست: رأس مال افتراضي 10,000$ بدون رافعة، دخول وخروج على افتتاح الشمعة التالية بعد إغلاق الإشارة (بدون نظر للمستقبل)، العمولة تُخصم على كل جهة، والشمعة الحالية غير المغلقة لا تدخل في الحساب. الصفقة المفتوحة في النهاية تُغلق على آخر إغلاق.
     أوقات المحور والجدول بتوقيت الرياض (UTC+3). VWAP يتصفّر يومياً 00:00 UTC وأسبوعياً (الإثنين 00:00 UTC) على فريم اليوم.
+    فلتر العملات الحي: يجلب عقود USDT-M الدائمة فقط (PERPETUAL · TRADING) من exchangeInfo مع ticker/24hr وpremiumIndex مباشرة من fapi.binance.com، ويرتّب حسب الفلتر المختار؛ فلتر «سيولة ≥ $10M» يستبعد العقود الضعيفة (حجم 24س أقل من 10 مليون USDT).
     هذه أداة تعليمية للاختبار وليست نصيحة مالية، والأداء السابق لا يضمن المستقبل.
   </div>
 </div>
@@ -249,12 +266,13 @@ const API='https://fapi.binance.com/fapi/v1/klines';
 const WARM=300, START_LIVE=100;
 const DIRLBL={both:'الكل (لونق + شورت)',long:'لونق فقط',short:'شورت فقط'};
 
-SYMS.forEach(s=>$('sym').add(new Option(s.replace('USDT','')+'/USDT  ·  '+s,s)));
+function fixedLabel(s){return s.replace('USDT','')+'/USDT  ·  '+s}
+SYMS.forEach(s=>$('sym').add(new Option(fixedLabel(s),s)));
 INDS.forEach(([k,n])=>$('ind').add(new Option(n,k)));
 TFS.forEach(t=>$('tf').add(new Option(t==='1d'?'1 يوم (1d)':t,t)));
 // restore prefs
 const PREF=(()=>{try{return JSON.parse(localStorage.getItem('bic_prefs')||'{}')}catch(e){return{}}})();
-function savePrefs(){try{localStorage.setItem('bic_prefs',JSON.stringify({sym:$('sym').value,ind:$('ind').value,tf:$('tf').value,dir:$('dir').value,fee:$('fee').value,win:$('win').value,theme:document.documentElement.dataset.theme}))}catch(e){}}
+function savePrefs(){try{localStorage.setItem('bic_prefs',JSON.stringify({flt:$('flt').value,cnt:$('cnt').value,liq:$('liq').checked,sym:$('sym').value,ind:$('ind').value,tf:$('tf').value,dir:$('dir').value,fee:$('fee').value,win:$('win').value,theme:document.documentElement.dataset.theme}))}catch(e){}}
 for(const k of ['sym','ind','tf','dir','fee','win']){if(PREF[k]&&[...$(k).options].some(o=>o.value===PREF[k]))$(k).value=PREF[k]}
 $('tf').value=$('tf').value||'15m'; if(!PREF.tf)$('tf').value='15m'; if(!PREF.ind)$('ind').value='ut';
 if(PREF.theme)document.documentElement.dataset.theme=PREF.theme;
@@ -328,7 +346,11 @@ async function load(opts){opts=opts||{};const sym=$('sym').value,tf=$('tf').valu
     showBanner(msg)}}
 
 /* ---------- render ---------- */
-function prec(p){return p<0.01?6:p<0.1?5:p<10?4:p<1000?3:2}
+function prec(p,sym){let d;
+  if(!(p>0))d=4;else if(p>=0.01)d=p<0.1?5:p<10?4:p<1000?3:2;
+  else d=Math.min(10,Math.ceil(-Math.log10(p))+4); // price below 0.01: keep ~4-5 significant digits
+  const m=SC.info&&sym?SC.info.get(sym):null;if(m&&m.pp!=null)d=Math.max(d,Math.min(10,m.pp));
+  return d}
 function fp(x,p){return isNaN(x)?'—':x.toLocaleString('en-US',{minimumFractionDigits:p,maximumFractionDigits:p})}
 function pct(x,sign){if(x==null||isNaN(x))return '—';return (sign&&x>0?'+':'')+x.toFixed(2)+'%'}
 function cls(x){return x>0?'pos':x<0?'neg':''}
@@ -341,7 +363,7 @@ function render(data,opts){if(!chart&&!makeChart())return;opts=opts||{};lastData
   const cl={t:D.t.slice(0,N),o:D.o.subarray(0,N),h:D.h.subarray(0,N),l:D.l.subarray(0,N),c:D.c.subarray(0,N),v:D.v.subarray(0,N)};
   const tm=i=>D.t[i]/1000+TZ_SHIFT;
   let rng=null;if(opts.silent&&chart){try{rng=chart.timeScale().getVisibleRange()}catch(e){}}
-  const p=prec(D.c[N0-1]);
+  const p=prec(D.c[N0-1],data.sym);
   candleS.applyOptions({priceFormat:{type:'price',precision:p,minMove:Math.pow(10,-p)}});
   const cd=new Array(N0),vd=new Array(N0);
   for(let i=0;i<N0;i++){const t=tm(i);cd[i]={time:t,open:D.o[i],high:D.h[i],low:D.l[i],close:D.c[i]};vd[i]={time:t,value:D.v[i],color:D.c[i]>=D.o[i]?'rgba(38,166,154,.35)':'rgba(239,83,80,.35)'}}
@@ -401,8 +423,96 @@ function render(data,opts){if(!chart&&!makeChart())return;opts=opts||{};lastData
   else{const n=Math.min(N0,data.win==='90d'?260:160);chart.timeScale().setVisibleLogicalRange({from:N0-n,to:N0+6})}
   savePrefs()}
 
+/* ---------- live coin screener (Binance USDT-M perpetuals only) ---------- */
+const FAPI='https://fapi.binance.com/fapi/v1/';
+const LIQ_MIN=10e6;
+const iso=s=>'\u2066'+s+'\u2069';
+const sgn=(x,d)=>(x>0?'+':'')+x.toFixed(d)+'%';
+function money(v){return '$'+(v>=1e9?(v/1e9).toFixed(1)+'B':v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(0)+'K':v.toFixed(0))}
+function cnt(v){return v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':String(v)}
+const pos24=r=>(r.last-r.low)/(r.high-r.low);
+// k, label, sort score, sort direction (-1 = high first), metric text, extra row filter, skipLiq
+const FILTERS=[
+ {k:'fixed',l:'0 - القائمة الثابتة (10 عملات)'},
+ {k:'gainers',l:'1 - الأكثر ارتفاعاً (24س)',sc:r=>r.chg,dir:-1,m:r=>sgn(r.chg,2)},
+ {k:'losers',l:'2 - الأكثر هبوطاً (24س)',sc:r=>r.chg,dir:1,m:r=>sgn(r.chg,2)},
+ {k:'volatile',l:'3 - الأكثر تذبذباً (المدى 24س)',sc:r=>(r.high-r.low)/r.low*100,dir:-1,m:r=>'مدى '+((r.high-r.low)/r.low*100).toFixed(1)+'%',ok:r=>r.low>0},
+ {k:'volume',l:'4 - الأكثر سيولة وحجماً (USDT)',sc:r=>r.qv,dir:-1,m:r=>money(r.qv),skipLiq:true},
+ {k:'trades',l:'5 - الأكثر نشاطاً (عدد الصفقات)',sc:r=>r.n,dir:-1,m:r=>cnt(r.n)+' صفقة'},
+ {k:'funding_pos',l:'6 - الأعلى تمويل إيجابي (Funding+)',sc:r=>r.fr,dir:-1,m:r=>'تمويل '+sgn(r.fr*100,3),ok:r=>isFinite(r.fr)},
+ {k:'funding_neg',l:'7 - الأعلى تمويل سلبي (Funding-)',sc:r=>r.fr,dir:1,m:r=>'تمويل '+sgn(r.fr*100,3),ok:r=>isFinite(r.fr)},
+ {k:'abs_move',l:'8 - الأكبر حركة مطلقة (صعود/هبوط)',sc:r=>Math.abs(r.chg),dir:-1,m:r=>sgn(r.chg,2)},
+ {k:'near_high',l:'9 - الأقرب لقمة 24س (زخم صاعد)',sc:pos24,dir:-1,m:r=>'القمة '+(pos24(r)*100).toFixed(0)+'%',ok:r=>r.high>r.low},
+ {k:'near_low',l:'10 - الأقرب لقاع 24س (ضغط هابط)',sc:pos24,dir:1,m:r=>'القاع '+((1-pos24(r))*100).toFixed(0)+'%',ok:r=>r.high>r.low}
+];
+const FBY=Object.fromEntries(FILTERS.map(f=>[f.k,f]));
+FILTERS.forEach(f=>$('flt').add(new Option(f.l,f.k)));
+const SC={info:null,infoP:null,rows:null,at:0,total:0,list:[],applied:'fixed',lastDyn:'gainers',req:0};
+if(PREF.cnt)$('cnt').value=PREF.cnt; if(PREF.liq===false)$('liq').checked=false;
+if(PREF.flt&&FBY[PREF.flt])$('flt').value=PREF.flt;
+function clampCnt(){let n=parseInt($('cnt').value,10);if(!isFinite(n))n=20;n=Math.max(1,Math.min(100,n));$('cnt').value=n;return n}
+function setStatus(txt,err){const e=$('scStatus');e.textContent=txt;e.className=err?'err':''}
+function syncScreenerUi(){const k=$('flt').value,f=FBY[k];
+  $('cntLbl').classList.toggle('dim',k==='fixed');
+  const lq=$('liq');lq.disabled=!!(f.skipLiq||k==='fixed');lq.parentElement.classList.toggle('dim',lq.disabled)}
+async function fetchInfo(signal){
+  if(SC.info)return SC.info;
+  if(!SC.infoP)SC.infoP=getJson(FAPI+'exchangeInfo',signal).then(j=>{const m=new Map();
+    for(const s of j.symbols||[]){if(s.contractType==='PERPETUAL'&&s.quoteAsset==='USDT'&&s.status==='TRADING')m.set(s.symbol,{pp:s.pricePrecision,base:s.baseAsset})}
+    SC.info=m;return m}).catch(e=>{SC.infoP=null;throw e});
+  return SC.infoP}
+async function fetchScreener(force,signal){
+  const info=await fetchInfo(signal);
+  if(!force&&SC.rows&&Date.now()-SC.at<60000)return;
+  const [tk,pi]=await Promise.all([getJson(FAPI+'ticker/24hr',signal),getJson(FAPI+'premiumIndex',signal)]);
+  const fr=new Map();for(const x of pi)fr.set(x.symbol,parseFloat(x.lastFundingRate));
+  const rows=[];
+  for(const t of tk){if(!info.has(t.symbol))continue;
+    rows.push({sym:t.symbol,last:+t.lastPrice,chg:+t.priceChangePercent,high:+t.highPrice,low:+t.lowPrice,qv:+t.quoteVolume,n:+t.count,fr:fr.has(t.symbol)?fr.get(t.symbol):NaN})}
+  SC.rows=rows;SC.total=info.size;SC.at=Date.now()}
+function computeList(k,n,liq){const f=FBY[k];let r=SC.rows.filter(x=>isFinite(x.last)&&x.last>0&&isFinite(x.chg)&&isFinite(x.qv));
+  if(f.ok)r=r.filter(f.ok);const pool=r.length;
+  if(liq&&!f.skipLiq)r=r.filter(x=>x.qv>=LIQ_MIN);
+  const q=r.length;
+  r=r.map((x,i)=>({x,i,s:f.sc(x)})).filter(o=>isFinite(o.s)).sort((a,b)=>(a.s-b.s)*f.dir||a.i-b.i).slice(0,n).map(o=>o.x);
+  return{list:r,pool,qualified:q}}
+function fillCoinOptions(items){const sel=$('sym'),keep=sel.value;sel.innerHTML='';
+  for(const [v,label] of items)sel.add(new Option(label,v));
+  if(items.some(i=>i[0]===keep))sel.value=keep;else if(items.length)sel.value=items[0][0];
+  updateCoinPos()}
+function updateCoinPos(){const o=$('sym').options,i=$('sym').selectedIndex;$('coinPos').textContent=o.length?'('+(i+1)+'/'+o.length+')':''}
+// Re-apply the current filter selection: refresh dropdown, keep the coin if still listed, then reload chart + backtest
+async function applyScreener(opts){opts=opts||{};const k=$('flt').value,my=++SC.req;syncScreenerUi();
+  if(k==='fixed'){fillCoinOptions(SYMS.map(s=>[s,fixedLabel(s)]));SC.applied='fixed';SC.list=SYMS.slice();
+    setStatus('القائمة الثابتة: '+SYMS.length+' عملات');savePrefs();if(!opts.noLoad)load();return}
+  const n=clampCnt(),liq=$('liq').checked&&!FBY[k].skipLiq;
+  setStatus('جاري جلب بيانات السوق الحية…');$('scRefresh').disabled=true;
+  try{await fetchScreener(!!opts.force);
+    if(my!==SC.req)return;
+    const {list,pool,qualified}=computeList(k,n,liq);
+    if(!list.length)throw Object.assign(new Error('empty'),{kind:'empty'});
+    SC.applied=k;SC.lastDyn=k;SC.list=list.map(x=>x.sym);
+    const f=FBY[k];fillCoinOptions(list.map((x,i)=>[x.sym,iso('#'+(i+1)+' '+x.sym+' ('+f.m(x)+')')]));
+    setStatus(list.length+' عملة من '+SC.total+' عقد دائم'+(liq?' · المؤهّلة بسيولة '+iso('≥ $10M')+': '+qualified:'')+' · تحديث '+fmtShort.format(new Date(SC.at)).replace(',','').slice(-5)+' (الرياض)');
+    savePrefs();if(!opts.noLoad)load()
+  }catch(e){if(my!==SC.req)return;
+    $('flt').value=SC.applied;syncScreenerUi();
+    let msg=e.kind==='empty'?'لا توجد عملات مطابقة لهذا الفلتر — جرّب إلغاء شرط السيولة.'
+      :e.kind==='http'&&(e.status===451||e.status===403)?'Binance رفضت الطلب (HTTP '+e.status+') — الشبكة أو الـ VPN في منطقة محجوبة.'
+      :e.kind==='http'?'خطأ من Binance Futures (HTTP '+e.status+') أثناء جلب الفلتر.':'تعذّر جلب بيانات الفلتر من fapi.binance.com.';
+    setStatus(msg,true)}
+  finally{if(my===SC.req)$('scRefresh').disabled=false}}
+function stepCoin(d){const s=$('sym'),n=s.options.length;if(n<2)return;s.selectedIndex=(s.selectedIndex+d+n)%n;updateCoinPos();savePrefs();load()}
+$('flt').addEventListener('change',()=>applyScreener());
+$('cnt').addEventListener('change',()=>{clampCnt();if($('flt').value==='fixed')$('flt').value=SC.lastDyn;applyScreener()});
+$('cnt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cnt').dispatchEvent(new Event('change'))}});
+$('liq').addEventListener('change',()=>applyScreener());
+$('scRefresh').addEventListener('click',()=>{if($('flt').value==='fixed')$('flt').value=SC.lastDyn;applyScreener({force:true})});
+$('prevCoin').addEventListener('click',()=>stepCoin(-1));
+$('nextCoin').addEventListener('click',()=>stepCoin(1));
+
 /* ---------- events ---------- */
-['sym','tf','win'].forEach(id=>$(id).addEventListener('change',()=>{savePrefs();load()}));
+['sym','tf','win'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='sym')updateCoinPos();savePrefs();load()}));
 ['ind','dir','fee'].forEach(id=>$(id).addEventListener('change',()=>{savePrefs();if(lastData&&lastData.key===$('sym').value+'|'+$('tf').value+'|'+$('win').value)render(lastData,{});else load()}));
 $('refresh').addEventListener('click',()=>load({force:true}));
 $('retry').addEventListener('click',()=>load({force:true}));
@@ -411,7 +521,11 @@ $('theme').addEventListener('click',()=>{const r=document.documentElement;r.data
 let autoTimer=null;
 $('auto').addEventListener('change',e=>{clearInterval(autoTimer);if(e.target.checked){autoTimer=setInterval(()=>{if($('win').value==='live'&&!document.hidden)load({force:true,silent:true})},30000)}});
 window.addEventListener('error',e=>{console.error(e.message)});
-load();
+(async function init(){syncScreenerUi();
+  if($('flt').value!=='fixed'){
+    const want=PREF.sym;await applyScreener({noLoad:true});
+    if(want&&[...$('sym').options].some(o=>o.value===want)){$('sym').value=want;updateCoinPos()}}
+  load()})();
 </script>
 </body>
 </html>
