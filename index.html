@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شارت ومختبر مؤشرات — Binance USDT-M</title>
+<meta name="description" content="شارت شموع مباشر لعقود Binance USDT-M الدائمة مع 5 مؤشرات وباك تست فوري">
+<style>
+:root{--bg:#0b0e14;--panel:#131722;--panel2:#1b2130;--border:#262d3d;--text:#d7dbe6;--muted:#8a93a8;--green:#26a69a;--red:#ef5350;--accent:#2962ff;--yellow:#f0b90b}
+[data-theme=light]{--bg:#eef1f6;--panel:#ffffff;--panel2:#f3f5f9;--border:#d9dee8;--text:#1b2030;--muted:#5d667a;--green:#089981;--red:#e03c3c;--accent:#2962ff;--yellow:#b8860b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",system-ui,sans-serif;font-size:15px}
+.wrap{max-width:1280px;margin:0 auto;padding:10px 10px 30px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+h1{font-size:18px;margin:0;font-weight:700}
+h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+.clock{font-size:12px;color:var(--muted);text-align:left;direction:ltr;line-height:1.5}
+.clock b{color:var(--text);font-size:14px;font-variant-numeric:tabular-nums}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px}
+.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:760px){.controls{grid-template-columns:repeat(6,1fr)}}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+select,button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:9px 8px;min-height:40px}
+select{width:100%}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.row2 button{flex:1 1 120px}
+.chk{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--text);flex:1 1 170px}
+.chk input{width:18px;height:18px}
+.pricebar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:10px 2px 8px}
+.pricebar .sym{font-weight:700;font-size:16px}
+.pricebar .px{font-size:22px;font-weight:700;direction:ltr;font-variant-numeric:tabular-nums}
+.pricebar .chg{font-size:13px;color:var(--muted)}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.banner{background:#4a1d1d;border:1px solid #a33;color:#ffd9d9;border-radius:10px;padding:10px 12px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;line-height:1.6}
+[data-theme=light] .banner{background:#fde8e8;color:#7a1c1c}
+.banner button{flex:0 0 auto}
+.progress{margin:8px 0;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+#chartBox{position:relative;margin-top:6px;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--panel)}
+#chart{width:100%;height:62vh;min-height:360px;max-height:720px;direction:ltr}
+.chartlegend{position:absolute;top:6px;left:8px;z-index:3;font-size:11px;color:var(--muted);pointer-events:none;direction:ltr;text-align:left;background:color-mix(in srgb,var(--panel) 75%,transparent);padding:3px 6px;border-radius:6px}
+.note{font-size:12px;color:var(--muted);margin:6px 2px;line-height:1.7}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+@media(min-width:760px){.cards{grid-template-columns:repeat(6,1fr)}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center}
+.card .k{font-size:12px;color:var(--muted)}
+.card .v{font-size:20px;font-weight:700;margin-top:4px;direction:ltr;font-variant-numeric:tabular-nums}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700;padding:10px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.tbl{overflow-x:auto;margin-top:6px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}
+th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:right}
+th{color:var(--muted);font-weight:600;background:var(--panel2);position:sticky;top:0}
+td.n{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.foot{margin-top:14px;font-size:11.5px;color:var(--muted);line-height:1.8}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--muted);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle;margin-inline-end:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>شارت ومختبر المؤشرات<small>عقود Binance USDT-M الدائمة (Perpetual Futures) — بيانات مباشرة</small></h1>
+    <div class="clock">وقت الرياض (UTC+3)<br><b id="clock">--:--:--</b></div>
+  </header>
+
+  <div class="panel">
+    <div class="controls">
+      <label>العملة<select id="sym"></select></label>
+      <label>المؤشر<select id="ind"></select></label>
+      <label>الفاصل الزمني<select id="tf"></select></label>
+      <label>الاتجاه<select id="dir">
+        <option value="both">الكل (لونق + شورت)</option>
+        <option value="long">لونق فقط</option>
+        <option value="short">شورت فقط</option></select></label>
+      <label>العمولة (لكل جهة)<select id="fee">
+        <option value="0.0005">0.05% (Taker)</option>
+        <option value="0.0002">0.02% (Maker)</option>
+        <option value="0">0%</option></select></label>
+      <label>نطاق التاريخ<select id="win">
+        <option value="live">1000 شمعة (مباشر)</option>
+        <option value="90d">آخر 90 يوم</option></select></label>
+    </div>
+    <div class="row2">
+      <button id="refresh" class="primary">تحديث الآن</button>
+      <button id="fit">عرض كل الشموع</button>
+      <button id="theme">☀️ / 🌙 الوضع</button>
+      <label class="chk"><input type="checkbox" id="auto"> تحديث تلقائي كل 30 ثانية</label>
+    </div>
+  </div>
+
+  <div class="pricebar">
+    <span class="sym" id="pSym">—</span>
+    <span class="px" id="pPx">—</span>
+    <span class="chg">آخر 24 ساعة: <b class="ltr" id="pChg24">—</b></span>
+    <span class="chg">تغيّر النطاق: <b class="ltr" id="pChgWin">—</b></span>
+    <span class="chg">آخر تحديث: <b class="ltr" id="pUpd">—</b></span>
+  </div>
+
+  <div id="banner" class="banner" hidden>
+    <span id="bannerMsg"></span>
+    <button id="retry" class="primary">إعادة المحاولة</button>
+  </div>
+  <div id="progress" class="progress" hidden><span class="spin"></span><span id="progTxt">جاري التحميل…</span><div class="bar"><i id="progBar"></i></div></div>
+
+  <div id="chartBox">
+    <div class="chartlegend" id="legend"></div>
+    <div id="chart"></div>
+  </div>
+  <div class="note" id="note"></div>
+
+  <div class="cards">
+    <div class="card"><div class="k">صافي العائد %</div><div class="v" id="sRet">—</div></div>
+    <div class="card"><div class="k">نسبة الفوز (Win%)</div><div class="v" id="sWin">—</div></div>
+    <div class="card"><div class="k">معامل الربح (PF)</div><div class="v" id="sPf">—</div></div>
+    <div class="card"><div class="k">أقصى تراجع (Max DD)</div><div class="v" id="sDd">—</div></div>
+    <div class="card"><div class="k">عدد الصفقات</div><div class="v" id="sTr">—</div></div>
+    <div class="card"><div class="k">الشراء والاحتفاظ</div><div class="v" id="sBh">—</div></div>
+  </div>
+
+  <details open>
+    <summary>آخر الصفقات <span id="tradeCount" style="color:var(--muted);font-weight:400"></span></summary>
+    <div class="tbl"><table>
+      <thead><tr><th>#</th><th>الاتجاه</th><th>وقت الدخول</th><th>سعر الدخول</th><th>وقت الخروج</th><th>سعر الخروج</th><th>الربح/الخسارة %</th></tr></thead>
+      <tbody id="trades"></tbody>
+    </table></div>
+  </details>
+
+  <div class="foot">
+    الباك تست: رأس مال افتراضي 10,000$ بدون رافعة، دخول وخروج على افتتاح الشمعة التالية بعد إغلاق الإشارة (بدون نظر للمستقبل)، العمولة تُخصم على كل جهة، والشمعة الحالية غير المغلقة لا تدخل في الحساب. الصفقة المفتوحة في النهاية تُغلق على آخر إغلاق.
+    أوقات المحور والجدول بتوقيت الرياض (UTC+3). VWAP يتصفّر يومياً 00:00 UTC وأسبوعياً (الإثنين 00:00 UTC) على فريم اليوم.
+    هذه أداة تعليمية للاختبار وليست نصيحة مالية، والأداء السابق لا يضمن المستقبل.
+  </div>
+</div>
+
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+if(!window.LightweightCharts){document.write('<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"><\/script>');}
+</script>
+<script>
+"use strict";
+//#ENGINE-START
+function rma(x,n){const N=x.length,out=new Float64Array(N).fill(NaN);let i0=-1;for(let i=0;i<N;i++){if(!isNaN(x[i])){i0=i;break}}
+  if(i0<0||N-i0<n)return out;let s=0;for(let i=i0;i<i0+n;i++)s+=x[i];const k=i0+n-1;out[k]=s/n;
+  for(let i=k+1;i<N;i++)out[i]=(out[i-1]*(n-1)+x[i])/n;return out}
+function atr(h,l,c,n){const N=c.length,tr=new Float64Array(N);tr[0]=h[0]-l[0];
+  for(let i=1;i<N;i++)tr[i]=Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1]));return rma(tr,n)}
+function wma(x,n){const N=x.length,out=new Float64Array(N).fill(NaN),den=n*(n+1)/2;
+  for(let i=n-1;i<N;i++){let s=0;for(let k=0;k<n;k++)s+=x[i-n+1+k]*(k+1);out[i]=s/den}return out}
+// SuperTrend (ATR Wilder RMA) -> line + up flag
+function supertrendCalc(h,l,c,n,f){const N=c.length,a=atr(h,l,c,n),d=new Float64Array(N).fill(1),up=new Float64Array(N).fill(NaN),lo=new Float64Array(N).fill(NaN);
+  for(let i=0;i<N;i++){const hl2=(h[i]+l[i])/2;let u=hl2+f*a[i],lw=hl2-f*a[i];
+    if(i>0){const pl=lo[i-1],pu=up[i-1];if(!isNaN(pl))lw=(lw>pl||c[i-1]<pl)?lw:pl;if(!isNaN(pu))u=(u<pu||c[i-1]>pu)?u:pu}
+    lo[i]=lw;up[i]=u;
+    if(i===0||isNaN(a[i-1]))d[i]=1;else if(d[i-1]===1)d[i]=c[i]>u?-1:1;else d[i]=c[i]<lw?1:-1}
+  const line=new Float64Array(N),upf=new Array(N);
+  for(let i=0;i<N;i++){upf[i]=d[i]<0;line[i]=isNaN(a[i])?NaN:(d[i]<0?lo[i]:up[i])}
+  return{line,upf}}
+function utCalc(h,l,c){const N=c.length,a=atr(h,l,c,10),tr=new Float64Array(N).fill(NaN);
+  for(let i=0;i<N;i++){if(isNaN(a[i]))continue;const nl=2*a[i];const p=(i>0&&!isNaN(tr[i-1]))?tr[i-1]:c[i];const c1=i>0?c[i-1]:NaN;
+    if(c[i]>p&&c1>p)tr[i]=Math.max(p,c[i]-nl);else if(c[i]<p&&c1<p)tr[i]=Math.min(p,c[i]+nl);else tr[i]=c[i]>p?c[i]-nl:c[i]+nl}
+  const eL=new Array(N).fill(false),eS=new Array(N).fill(false),upf=new Array(N);
+  for(let i=0;i<N;i++){upf[i]=c[i]>tr[i];if(i>0){eL[i]=c[i]>tr[i]&&c[i-1]<=tr[i-1];eS[i]=c[i]<tr[i]&&c[i-1]>=tr[i-1]}}
+  return{line:tr,upf,eL,eS}}
+// Pivot Point SuperTrend: pivot at j=i-prd is only known (confirmed) at bar i
+function ppCalc(h,l,c,prd,fac,atrN){const N=c.length,a=atr(h,l,c,atrN),ph=new Float64Array(N).fill(NaN),pl=new Float64Array(N).fill(NaN);
+  for(let i=2*prd;i<N;i++){const j=i-prd;let mh=-Infinity,ml=Infinity;for(let k=j-prd;k<=i;k++){if(h[k]>mh)mh=h[k];if(l[k]<ml)ml=l[k]}
+    if(h[j]===mh)ph[i]=h[j];if(l[j]===ml)pl[i]=l[j]}
+  let center=NaN;const trend=new Float64Array(N).fill(1),tUp=new Float64Array(N).fill(NaN),tDn=new Float64Array(N).fill(NaN);
+  for(let i=0;i<N;i++){const lp=!isNaN(ph[i])?ph[i]:(!isNaN(pl[i])?pl[i]:NaN);
+    if(!isNaN(lp))center=isNaN(center)?lp:(center*2+lp)/3;
+    const up=center-fac*a[i],dn=center+fac*a[i];
+    if(i===0){trend[i]=1;tUp[i]=up;tDn[i]=dn;continue}
+    if(isNaN(up))tUp[i]=NaN;else{const p=!isNaN(tUp[i-1])?tUp[i-1]:up;tUp[i]=c[i-1]>p?Math.max(up,p):up}
+    if(isNaN(dn))tDn[i]=NaN;else{const p=!isNaN(tDn[i-1])?tDn[i-1]:dn;tDn[i]=c[i-1]<p?Math.min(dn,p):dn}
+    const pdn=!isNaN(tDn[i-1])?tDn[i-1]:tDn[i],pup=!isNaN(tUp[i-1])?tUp[i-1]:tUp[i];
+    if(c[i]>pdn)trend[i]=1;else if(c[i]<pup)trend[i]=-1;else trend[i]=trend[i-1]}
+  const line=new Float64Array(N),upf=new Array(N);for(let i=0;i<N;i++){upf[i]=trend[i]===1;line[i]=trend[i]===1?tUp[i]:tDn[i]}
+  return{line,upf,trend}}
+function hullLine(c,len){const w1=wma(c,Math.floor(len/2)),w2=wma(c,len),N=c.length,raw=new Float64Array(N);
+  for(let i=0;i<N;i++)raw[i]=2*w1[i]-w2[i];return wma(raw,Math.round(Math.sqrt(len)))}
+function vwapCalc(t,h,l,c,v,weekly){const N=c.length,vw=new Float64Array(N),up=new Float64Array(N),lo=new Float64Array(N),brk=new Array(N).fill(false);
+  let key=null,cv=0,cpv=0,cpv2=0;
+  for(let i=0;i<N;i++){const day=Math.floor(t[i]/86400000);const k=weekly?day-((day+3)%7):day;
+    if(k!==key){key=k;cv=0;cpv=0;cpv2=0;brk[i]=true}
+    const p=(h[i]+l[i]+c[i])/3;cv+=v[i];cpv+=v[i]*p;cpv2+=v[i]*p*p;
+    const m=cpv/cv;const sd=Math.sqrt(Math.max(cpv2/cv-m*m,0));vw[i]=m;up[i]=m+2*sd;lo[i]=m-2*sd}
+  const a=atr(h,l,c,14),eL=new Array(N).fill(false),eS=new Array(N).fill(false),xL=new Array(N).fill(false),xS=new Array(N).fill(false);
+  for(let i=0;i<N;i++){if(i>0){eL[i]=l[i-1]<lo[i-1]&&c[i]>lo[i]&&c[i]<vw[i];eS[i]=h[i-1]>up[i-1]&&c[i]<up[i]&&c[i]>vw[i]}
+    xL[i]=c[i]>=vw[i]||c[i]<lo[i]-1.0*a[i];xS[i]=c[i]<=vw[i]||c[i]>up[i]+1.0*a[i]}
+  return{vw,up,lo,brk,sig:{eL,eS,xL,xS,flatOnly:true}}}
+function flipSig(upf,valid){const N=upf.length,eL=new Array(N).fill(false),eS=new Array(N).fill(false);
+  for(let i=1;i<N;i++){if(valid&&!(valid[i]&&valid[i-1]))continue;eL[i]=upf[i]&&!upf[i-1];eS[i]=!upf[i]&&upf[i-1]}
+  return{eL,eS,xL:null,xS:null,flatOnly:false}}
+// returns {sig, plot:{...}} for indicator key
+function buildIndicator(key,d,tf){const{t,o,h,l,c,v}=d;
+  if(key==='st'){const r=supertrendCalc(h,l,c,10,4.0);return{sig:flipSig(r.upf),plot:{type:'trend',line:r.line,upf:r.upf}}}
+  if(key==='ut'){const r=utCalc(h,l,c);return{sig:{eL:r.eL,eS:r.eS,xL:null,xS:null,flatOnly:false},plot:{type:'trend',line:r.line,upf:r.upf}}}
+  if(key==='pp'){const r=ppCalc(h,l,c,3,3.0,10);const N=c.length;const eL=new Array(N).fill(false),eS=new Array(N).fill(false);
+    for(let i=1;i<N;i++){eL[i]=r.trend[i]===1&&r.trend[i-1]===-1;eS[i]=r.trend[i]===-1&&r.trend[i-1]===1}
+    return{sig:{eL,eS,xL:null,xS:null,flatOnly:false},plot:{type:'trend',line:r.line,upf:r.upf}}}
+  if(key==='hull'){const hma=hullLine(c,55),N=c.length,h2=new Float64Array(N).fill(NaN);for(let i=2;i<N;i++)h2[i]=hma[i-2];
+    const bull=new Array(N),valid=new Array(N);for(let i=0;i<N;i++){bull[i]=hma[i]>h2[i];valid[i]=!isNaN(hma[i])&&!isNaN(h2[i])}
+    const eL=new Array(N).fill(false),eS=new Array(N).fill(false);
+    for(let i=1;i<N;i++){eL[i]=valid[i]&&valid[i-1]&&bull[i]&&!bull[i-1];eS[i]=valid[i]&&valid[i-1]&&!bull[i]&&bull[i-1]}
+    return{sig:{eL,eS,xL:null,xS:null,flatOnly:false},plot:{type:'hull',hma,h2,bull,valid}}}
+  if(key==='vwap'){const r=vwapCalc(t,h,l,c,v,tf==='1d');return{sig:r.sig,plot:{type:'vwap',vw:r.vw,up:r.up,lo:r.lo,brk:r.brk}}}
+  throw new Error('unknown indicator '+key)}
+// Backtest: signal on bar i close -> fill at open of bar i+1. mode: both|long|short
+function runBacktest(o,c,s,start,mode,fee,cap){cap=cap||10000;const N=c.length;let E=cap,pos=0,qty=0,ep=0,entryE=0,entryI=-1,pend=null;
+  const trades=[],eq=new Float64Array(N).fill(NaN);
+  function closePos(price,i,forced){E+=pos*qty*(price-ep);E-=qty*price*fee;trades.push({dir:pos,ei:entryI,xi:i,ep,xp:price,pnl:(E-entryE)/entryE*100,open:!!forced});pos=0}
+  for(let i=start;i<N;i++){
+    if(pend!==null){if(pend!==pos){if(pos!==0)closePos(o[i],i,false);if(pend!==0){entryE=E;qty=E/o[i];ep=o[i];pos=pend;entryI=i;E-=qty*o[i]*fee}}pend=null}
+    eq[i]=E+(pos?pos*qty*(c[i]-ep):0);
+    if(i===N-1)break;
+    let np=null;
+    if(s.flatOnly){
+      if(pos===0){if(s.eL[i]&&mode!=='short')np=1;else if(s.eS[i]&&mode!=='long')np=-1}
+      else if(pos===1&&s.xL[i])np=0;else if(pos===-1&&s.xS[i])np=0
+    }else{
+      if(s.eL[i]){if(mode!=='short'&&pos!==1)np=1;else if(mode==='short'&&pos===-1)np=0}
+      else if(s.eS[i]){if(mode!=='long'&&pos!==-1)np=-1;else if(mode==='long'&&pos===1)np=0}
+    }
+    if(np!==null)pend=np}
+  if(pos!==0){closePos(c[N-1],N-1,true);eq[N-1]=E}
+  let peak=-Infinity,mdd=0;for(let i=start;i<N;i++){const e=eq[i];if(isNaN(e))continue;if(e>peak)peak=e;const dd=(e-peak)/peak*100;if(dd<mdd)mdd=dd}
+  let gp=0,gl=0,wins=0;for(const tr of trades){if(tr.pnl>0){gp+=tr.pnl;wins++}else if(tr.pnl<0)gl-=tr.pnl}
+  // PF on equity-currency PnL, equivalent in sign; recompute with absolute amounts
+  let gpA=0,glA=0,eqv=cap;for(const tr of trades){const a=eqv*tr.pnl/100;eqv+=a;if(a>0)gpA+=a;else glA-=a}
+  return{ret:(E/cap-1)*100,trades,n:trades.length,win:trades.length?wins/trades.length*100:NaN,pf:glA>0?gpA/glA:(gpA>0?Infinity:NaN),mdd}}
+//#ENGINE-END
+
+/* ============================ UI ============================ */
+const $=id=>document.getElementById(id);
+const SYMS=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','LINKUSDT','ADAUSDT','DOGEUSDT','DOTUSDT','LTCUSDT'];
+const INDS=[['st','SuperTrend (ATR 10 · Factor 4.0)'],['vwap','VWAP MeanRev (±2σ)'],['ut','UT Bot (Key 2 · ATR 10)'],['pp','Pivot ST (Period 3 · Factor 3 · ATR 10)'],['hull','Hull Suite (HMA 55)']];
+const INDNAME={st:'SuperTrend',vwap:'VWAP MeanRev',ut:'UT Bot',pp:'Pivot ST',hull:'Hull Suite'};
+const TFS=['5m','15m','30m','1h','2h','4h','1d'];
+const TFMS={'5m':3e5,'15m':9e5,'30m':18e5,'1h':36e5,'2h':72e5,'4h':144e5,'1d':864e5};
+const TZ_SHIFT=3*3600; // chart axis shown in Riyadh time (UTC+3)
+const API='https://fapi.binance.com/fapi/v1/klines';
+const WARM=300, START_LIVE=100;
+const DIRLBL={both:'الكل (لونق + شورت)',long:'لونق فقط',short:'شورت فقط'};
+
+SYMS.forEach(s=>$('sym').add(new Option(s.replace('USDT','')+'/USDT  ·  '+s,s)));
+INDS.forEach(([k,n])=>$('ind').add(new Option(n,k)));
+TFS.forEach(t=>$('tf').add(new Option(t==='1d'?'1 يوم (1d)':t,t)));
+// restore prefs
+const PREF=(()=>{try{return JSON.parse(localStorage.getItem('bic_prefs')||'{}')}catch(e){return{}}})();
+function savePrefs(){try{localStorage.setItem('bic_prefs',JSON.stringify({sym:$('sym').value,ind:$('ind').value,tf:$('tf').value,dir:$('dir').value,fee:$('fee').value,win:$('win').value,theme:document.documentElement.dataset.theme}))}catch(e){}}
+for(const k of ['sym','ind','tf','dir','fee','win']){if(PREF[k]&&[...$(k).options].some(o=>o.value===PREF[k]))$(k).value=PREF[k]}
+$('tf').value=$('tf').value||'15m'; if(!PREF.tf)$('tf').value='15m'; if(!PREF.ind)$('ind').value='ut';
+if(PREF.theme)document.documentElement.dataset.theme=PREF.theme;
+
+// clock (Riyadh)
+const fmtClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+const fmtShort=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+const fmtFull=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',year:'2-digit',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+function tickClock(){$('clock').textContent=fmtClock.format(new Date()).replace(',','')}
+tickClock();setInterval(tickClock,1000);
+
+function themeColors(){const light=document.documentElement.dataset.theme==='light';
+  return light?{bg:'#ffffff',text:'#1b2030',grid:'#edf0f5',border:'#d9dee8',up:'#089981',dn:'#e03c3c',yellow:'#b8860b',vol:'rgba(120,130,150,.35)',gray:'#6b7385',hull2:'#6b7385'}
+   :{bg:'#131722',text:'#d7dbe6',grid:'#1f2536',border:'#262d3d',up:'#26a69a',dn:'#ef5350',yellow:'#f0b90b',vol:'rgba(140,150,170,.28)',gray:'#9aa3b8',hull2:'#9aa3b8'}}
+let chart,candleS,volS,overlay=[];
+function makeChart(){
+  if(!window.LightweightCharts){showBanner('تعذّر تحميل مكتبة الشارت (Lightweight Charts) من الشبكة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة.');return false}
+  const C=themeColors();
+  chart=LightweightCharts.createChart($('chart'),{autoSize:true,
+    layout:{background:{type:'solid',color:C.bg},textColor:C.text,fontSize:12},
+    grid:{vertLines:{color:C.grid},horzLines:{color:C.grid}},
+    rightPriceScale:{borderColor:C.border,scaleMargins:{top:0.06,bottom:0.22}},
+    timeScale:{borderColor:C.border,timeVisible:true,secondsVisible:false,rightOffset:6},
+    crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+    localization:{locale:'en-GB'},
+    handleScale:{axisPressedMouseMove:true},kineticScroll:{touch:true,mouse:false}});
+  candleS=chart.addCandlestickSeries({upColor:C.up,downColor:C.dn,borderVisible:false,wickUpColor:C.up,wickDownColor:C.dn});
+  volS=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
+  chart.priceScale('vol').applyOptions({scaleMargins:{top:0.82,bottom:0}});
+  return true}
+function applyTheme(){if(!chart)return;const C=themeColors();
+  chart.applyOptions({layout:{background:{type:'solid',color:C.bg},textColor:C.text},grid:{vertLines:{color:C.grid},horzLines:{color:C.grid}},rightPriceScale:{borderColor:C.border},timeScale:{borderColor:C.border}});
+  candleS.applyOptions({upColor:C.up,downColor:C.dn,wickUpColor:C.up,wickDownColor:C.dn})}
+
+/* ---------- data ---------- */
+const cache=new Map(); let reqId=0, lastData=null, ctrl=null;
+function showBanner(msg){$('bannerMsg').textContent=msg;$('banner').hidden=false}
+function hideBanner(){$('banner').hidden=true}
+function setProg(show,txt,pct){$('progress').hidden=!show;if(txt)$('progTxt').textContent=txt;if(pct!=null)$('progBar').style.width=Math.round(pct*100)+'%'}
+function parseRows(rows){const n=rows.length,t=new Array(n),o=new Float64Array(n),h=new Float64Array(n),l=new Float64Array(n),c=new Float64Array(n),v=new Float64Array(n),ct=new Array(n);
+  for(let i=0;i<n;i++){const r=rows[i];t[i]=r[0];o[i]=+r[1];h[i]=+r[2];l[i]=+r[3];c[i]=+r[4];v[i]=+r[5];ct[i]=r[6]}return{t,o,h,l,c,v,ct}}
+async function getJson(url,signal){let res;
+  try{res=await fetch(url,{signal,cache:'no-store'})}catch(e){if(e.name==='AbortError')throw e;const err=new Error('NETWORK');err.kind='network';throw err}
+  if(!res.ok){const err=new Error('HTTP '+res.status);err.kind='http';err.status=res.status;throw err}
+  return res.json()}
+async function loadRows(sym,tf,win,signal,myId){
+  if(win==='live'){setProg(true,'جاري جلب آخر 1000 شمعة من Binance Futures…',0.3);
+    const rows=await getJson(API+'?symbol='+sym+'&interval='+tf+'&limit=1000',signal);return rows}
+  const now=Date.now(),first=now-90*864e5-WARM*TFMS[tf];let cur=first,all=[];
+  while(cur<now){
+    const rows=await getJson(API+'?symbol='+sym+'&interval='+tf+'&startTime='+cur+'&limit=1500',signal);
+    if(myId!==reqId)throw Object.assign(new Error('stale'),{name:'AbortError'});
+    if(!rows.length)break;all=all.concat(rows);cur=rows[rows.length-1][0]+TFMS[tf];
+    setProg(true,'جاري جلب آخر 90 يوم… '+all.length.toLocaleString('en-US')+' شمعة',Math.min(0.97,(cur-first)/(now-first)));
+    if(rows.length<1500)break}
+  const seen=new Set();return all.filter(r=>seen.has(r[0])?false:(seen.add(r[0]),true))}
+async function load(opts){opts=opts||{};const sym=$('sym').value,tf=$('tf').value,win=$('win').value,key=sym+'|'+tf+'|'+win;
+  const myId=++reqId; if(ctrl)ctrl.abort(); ctrl=new AbortController();
+  if(!opts.force&&cache.has(key)){hideBanner();setProg(false);render(cache.get(key),opts);return}
+  hideBanner(); if(!opts.silent)setProg(true,'جاري التحميل…',0.05);
+  try{const rows=await loadRows(sym,tf,win,ctrl.signal,myId);if(myId!==reqId)return;
+    if(!rows.length)throw Object.assign(new Error('empty'),{kind:'empty'});
+    const data={sym,tf,win,key,d:parseRows(rows),fetchedAt:Date.now()};cache.set(key,data);setProg(false);render(data,opts)}
+  catch(e){if(e.name==='AbortError'||myId!==reqId)return;setProg(false);
+    let msg;
+    if(e.kind==='http'&&(e.status===451||e.status===403))msg='Binance رفضت الطلب (HTTP '+e.status+') — غالباً شبكتك أو الـ VPN في منطقة محجوبة عن fapi.binance.com. جرّب تغيير الـ VPN أو الشبكة ثم أعد المحاولة.';
+    else if(e.kind==='http'&&e.status===429)msg='تجاوزت حد الطلبات في Binance (HTTP 429). انتظر دقيقة ثم أعد المحاولة.';
+    else if(e.kind==='http')msg='خطأ من Binance Futures (HTTP '+e.status+'). أعد المحاولة بعد قليل.';
+    else if(e.kind==='empty')msg='لم تُرجع Binance أي شموع لهذا الاختيار.';
+    else msg='تعذّر الاتصال بـ fapi.binance.com — غالباً الشبكة أو الـ VPN تحجب Binance Futures (منطقة محجوبة)، أو لا يوجد اتصال بالإنترنت. جرّب تعطيل/تغيير الـ VPN ثم اضغط إعادة المحاولة.';
+    showBanner(msg)}}
+
+/* ---------- render ---------- */
+function prec(p){return p<0.01?6:p<0.1?5:p<10?4:p<1000?3:2}
+function fp(x,p){return isNaN(x)?'—':x.toLocaleString('en-US',{minimumFractionDigits:p,maximumFractionDigits:p})}
+function pct(x,sign){if(x==null||isNaN(x))return '—';return (sign&&x>0?'+':'')+x.toFixed(2)+'%'}
+function cls(x){return x>0?'pos':x<0?'neg':''}
+function clearOverlay(){for(const s of overlay){try{chart.removeSeries(s)}catch(e){}}overlay=[]}
+function lineS(color,w,opts){const s=chart.addLineSeries(Object.assign({color,lineWidth:w,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false},opts||{}));overlay.push(s);return s}
+function render(data,opts){if(!chart&&!makeChart())return;opts=opts||{};lastData=data;
+  const C=themeColors(),D=data.d,tf=data.tf,N0=D.t.length,now=Date.now();
+  // closed candles only for indicators/backtest (zero lookahead)
+  let N=N0;while(N>0&&D.ct[N-1]>now)N--;
+  const cl={t:D.t.slice(0,N),o:D.o.subarray(0,N),h:D.h.subarray(0,N),l:D.l.subarray(0,N),c:D.c.subarray(0,N),v:D.v.subarray(0,N)};
+  const tm=i=>D.t[i]/1000+TZ_SHIFT;
+  let rng=null;if(opts.silent&&chart){try{rng=chart.timeScale().getVisibleRange()}catch(e){}}
+  const p=prec(D.c[N0-1]);
+  candleS.applyOptions({priceFormat:{type:'price',precision:p,minMove:Math.pow(10,-p)}});
+  const cd=new Array(N0),vd=new Array(N0);
+  for(let i=0;i<N0;i++){const t=tm(i);cd[i]={time:t,open:D.o[i],high:D.h[i],low:D.l[i],close:D.c[i]};vd[i]={time:t,value:D.v[i],color:D.c[i]>=D.o[i]?'rgba(38,166,154,.35)':'rgba(239,83,80,.35)'}}
+  candleS.setData(cd);volS.setData(vd);
+  // price bar
+  const last=D.c[N0-1],tfms=TFMS[tf];
+  $('pSym').textContent=data.sym.replace('USDT','')+'/USDT  PERP';$('pPx').textContent=fp(last,p);
+    // 24h: open of the candle that starts at (end of last candle - 24h)
+  let ch24=NaN;{let idx=D.t.indexOf(D.t[N0-1]+tfms-864e5);if(idx>=0)ch24=(last/D.o[idx]-1)*100}
+  const e24=$('pChg24');e24.textContent=pct(ch24,true);e24.className='ltr '+cls(ch24);
+  const wStart=data.win==='90d'?Math.max(0,D.t.findIndex(x=>x>=now-90*864e5)):0;
+  const chw=(last/D.o[wStart]-1)*100;const ew=$('pChgWin');ew.textContent=pct(chw,true)+(data.win==='90d'?'  (90 يوم)':'  ('+N0+' شمعة)');ew.className='ltr '+cls(chw);
+  $('pUpd').textContent=fmtFull.format(new Date(data.fetchedAt)).replace(',','')+' (الرياض)';
+  // backtest
+  const key=$('ind').value,mode=$('dir').value,fee=parseFloat($('fee').value);
+  clearOverlay();
+  let startIdx;if(data.win==='90d'){startIdx=cl.t.findIndex(x=>x>=now-90*864e5);if(startIdx<0)startIdx=0}else startIdx=Math.min(START_LIVE,Math.max(0,N-2));
+  if(N<60){showBanner('عدد الشموع غير كافٍ لحساب المؤشر.');return}
+  const ind=buildIndicator(key,cl,tf),res=runBacktest(cl.o,cl.c,ind.sig,startIdx,mode,fee);
+  const bh=(cl.c[N-1]/cl.o[startIdx]-1)*100;
+  // overlays
+  const P=ind.plot,seg=(fn)=>{const out=[];for(let i=0;i<N;i++)out.push(fn(i));return out};
+  if(P.type==='trend'){
+    const up=seg(i=>(!isNaN(P.line[i])&&P.upf[i])?{time:tm(i),value:P.line[i]}:{time:tm(i)});
+    const dn=seg(i=>(!isNaN(P.line[i])&&!P.upf[i])?{time:tm(i),value:P.line[i]}:{time:tm(i)});
+    lineS(C.up,2).setData(up);lineS(C.dn,2).setData(dn)}
+  else if(P.type==='hull'){
+    lineS(C.up,2).setData(seg(i=>P.valid[i]?{time:tm(i),value:P.hma[i],color:P.bull[i]?C.up:C.dn}:{time:tm(i)}));
+    lineS(C.hull2,1,{lineStyle:2}).setData(seg(i=>P.valid[i]?{time:tm(i),value:P.h2[i]}:{time:tm(i)}))}
+  else if(P.type==='vwap'){
+    const f=a=>seg(i=>P.brk[i]?{time:tm(i)}:{time:tm(i),value:a[i]});
+    lineS(C.yellow,2).setData(f(P.vw));lineS(C.dn,1).setData(f(P.up));lineS(C.up,1).setData(f(P.lo))}
+  // markers
+  const mk=[],T=res.trades;
+  for(let k=0;k<T.length;k++){const tr=T[k];
+    mk.push(tr.dir===1?{time:tm(tr.ei),position:'belowBar',color:C.up,shape:'arrowUp',text:'L'}:{time:tm(tr.ei),position:'aboveBar',color:C.dn,shape:'arrowDown',text:'S'});
+    const nextEntrySame=k+1<T.length&&T[k+1].ei===tr.xi;
+    if(!tr.open&&!nextEntrySame)mk.push({time:tm(tr.xi),position:tr.dir===1?'aboveBar':'belowBar',color:C.gray,shape:'circle',text:'×'})}
+  mk.sort((a,b)=>a.time-b.time);candleS.setMarkers(mk);
+  // stats
+  const sr=$('sRet');sr.textContent=pct(res.ret,true);sr.className='v '+cls(res.ret);
+  $('sWin').textContent=isNaN(res.win)?'—':res.win.toFixed(1)+'%';
+  $('sPf').textContent=res.pf===Infinity?'∞':isNaN(res.pf)?'—':res.pf.toFixed(2);
+  const sd=$('sDd');sd.textContent=res.mdd.toFixed(2)+'%';sd.className='v neg';
+  $('sTr').textContent=res.n.toLocaleString('en-US');
+  const sb=$('sBh');sb.textContent=pct(bh,true);sb.className='v '+cls(bh);
+  // trades table
+  const rev=T.slice().reverse().slice(0,50),fm=ms=>fmtShort.format(new Date(ms)).replace(',','');
+  $('trades').innerHTML=rev.map((tr,i)=>'<tr><td class="n">'+(T.length-i)+'</td><td class="'+(tr.dir===1?'pos':'neg')+'">'+(tr.dir===1?'لونق':'شورت')+'</td><td class="n">'+fm(D.t[tr.ei])+'</td><td class="n">'+fp(tr.ep,p)+'</td><td class="n">'+fm(D.t[tr.xi])+(tr.open?' *':'')+'</td><td class="n">'+fp(tr.xp,p)+'</td><td class="n '+cls(tr.pnl)+'">'+pct(tr.pnl,true)+'</td></tr>').join('')||'<tr><td colspan="7" style="text-align:center;color:var(--muted)">لا توجد صفقات في هذه الفترة</td></tr>';
+  $('tradeCount').textContent=T.length?'(عرض آخر '+rev.length+' من '+T.length+(T.some(x=>x.open)?' — * مفتوحة، أُغلقت على آخر سعر':'')+')':'';
+  // legend & note
+  const bt=$('legend');bt.textContent=data.sym+' · '+tf+' · '+INDNAME[key]+' · '+DIRLBL[mode];
+  const w0=D.t[startIdx];
+  $('note').textContent='الباك تست من '+fmtFull.format(new Date(w0)).replace(',','')+' إلى '+fmtFull.format(new Date(cl.t[N-1]))+' (الرياض) — '+(N-startIdx).toLocaleString('en-US')+' شمعة · عمولة '+(fee*100)+'% لكل جهة · '+(data.win==='live'?'أول 100 شمعة إحماء للمؤشرات.':'تم تحميل '+WARM+' شمعة إضافية قبل الفترة لإحماء المؤشرات.');
+  // visible range
+  if(rng){try{chart.timeScale().setVisibleRange(rng)}catch(e){}}
+  else{const n=Math.min(N0,data.win==='90d'?260:160);chart.timeScale().setVisibleLogicalRange({from:N0-n,to:N0+6})}
+  savePrefs()}
+
+/* ---------- events ---------- */
+['sym','tf','win'].forEach(id=>$(id).addEventListener('change',()=>{savePrefs();load()}));
+['ind','dir','fee'].forEach(id=>$(id).addEventListener('change',()=>{savePrefs();if(lastData&&lastData.key===$('sym').value+'|'+$('tf').value+'|'+$('win').value)render(lastData,{});else load()}));
+$('refresh').addEventListener('click',()=>load({force:true}));
+$('retry').addEventListener('click',()=>load({force:true}));
+$('fit').addEventListener('click',()=>{if(chart)chart.timeScale().fitContent()});
+$('theme').addEventListener('click',()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light';savePrefs();applyTheme();if(lastData)render(lastData,{silent:true})});
+let autoTimer=null;
+$('auto').addEventListener('change',e=>{clearInterval(autoTimer);if(e.target.checked){autoTimer=setInterval(()=>{if($('win').value==='live'&&!document.hidden)load({force:true,silent:true})},30000)}});
+window.addEventListener('error',e=>{console.error(e.message)});
+load();
+</script>
+</body>
+</html>
