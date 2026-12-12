@@ -1,0 +1,18 @@
+//@version=5
+strategy("1. SuperTrend 5m/15m/30m", overlay=true, initial_capital=10000, default_qty_type=strategy.percent_of_equity, default_qty_value=100, commission_type=strategy.commission.percent, commission_value=0.05, slippage=1)
+
+atrLen = input.int(10, "ATR Length", minval=1)
+factor = input.float(4.0, "Factor", step=0.1, minval=0.5)
+
+[supertrend, direction] = ta.supertrend(factor, atrLen)
+
+longCond  = direction < 0 and direction[1] > 0
+shortCond = direction > 0 and direction[1] < 0
+
+if longCond
+    strategy.entry("Long", strategy.long)
+if shortCond
+    strategy.entry("Short", strategy.short)
+
+plot(direction < 0 ? supertrend : na, "Up Trend", color=color.green, linewidth=2, style=plot.style_linebr)
+plot(direction > 0 ? supertrend : na, "Down Trend", color=color.red, linewidth=2, style=plot.style_linebr)

@@ -1,0 +1,36 @@
+//@version=5
+strategy("4. Pivot Point SuperTrend 5m/15m/30m", overlay=true, initial_capital=10000, default_qty_type=strategy.percent_of_equity, default_qty_value=100, commission_type=strategy.commission.percent, commission_value=0.05, slippage=1)
+
+prd    = input.int(3, "Pivot Point Period", minval=1, maxval=50)
+factor = input.float(3.0, "ATR Factor", minval=1.0, step=0.1)
+atrLen = input.int(10, "ATR Period", minval=1)
+
+ph = ta.pivothigh(prd, prd)
+pl = ta.pivotlow(prd, prd)
+
+var float center = na
+lastpp = not na(ph) ? ph : not na(pl) ? pl : na
+if not na(lastpp)
+    center := na(center) ? lastpp : (center * 2 + lastpp) / 3
+
+up = center - (factor * ta.atr(atrLen))
+dn = center + (factor * ta.atr(atrLen))
+
+var float tUp   = na
+var float tDown = na
+var int trend   = 1
+
+tUp   := close[1] > nz(tUp[1], up) ? math.max(up, nz(tUp[1], up)) : up
+tDown := close[1] < nz(tDown[1], dn) ? math.min(dn, nz(tDown[1], dn)) : dn
+trend := close > nz(tDown[1], tDown) ? 1 : close < nz(tUp[1], tUp) ? -1 : nz(trend[1], 1)
+
+trailSL   = trend == 1 ? tUp : tDown
+longCond  = trend == 1 and trend[1] == -1
+shortCond = trend == -1 and trend[1] == 1
+
+if longCond
+    strategy.entry("Long", strategy.long)
+if shortCond
+    strategy.entry("Short", strategy.short)
+
+plot(trailSL, "Pivot SuperTrend", color=trend == 1 ? color.green : color.red, linewidth=2)
